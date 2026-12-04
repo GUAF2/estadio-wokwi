@@ -31,15 +31,15 @@
     {
       "type": "wokwi-photoresistor-sensor",
       "id": "ldr",
-      "top": 120,
-      "left": -420,
+      "top": 40,
+      "left": -330,
       "attrs": {}
     },
     {
       "type": "wokwi-led",
       "id": "fl00",
-      "top": -210,
-      "left": -480,
+      "top": -230,
+      "left": -330,
       "attrs": {
         "color": "white"
       }
@@ -47,8 +47,8 @@
     {
       "type": "wokwi-resistor",
       "id": "rfl00",
-      "top": -140,
-      "left": -480,
+      "top": -170,
+      "left": -330,
       "attrs": {
         "value": "220"
       },
@@ -57,8 +57,8 @@
     {
       "type": "wokwi-led",
       "id": "fl01",
-      "top": -210,
-      "left": -420,
+      "top": -230,
+      "left": -270,
       "attrs": {
         "color": "white"
       }
@@ -66,8 +66,8 @@
     {
       "type": "wokwi-resistor",
       "id": "rfl01",
-      "top": -140,
-      "left": -420,
+      "top": -170,
+      "left": -270,
       "attrs": {
         "value": "220"
       },
@@ -76,8 +76,8 @@
     {
       "type": "wokwi-led",
       "id": "fl10",
-      "top": -120,
-      "left": -480,
+      "top": -110,
+      "left": -330,
       "attrs": {
         "color": "white"
       }
@@ -86,7 +86,7 @@
       "type": "wokwi-resistor",
       "id": "rfl10",
       "top": -50,
-      "left": -480,
+      "left": -330,
       "attrs": {
         "value": "220"
       },
@@ -95,8 +95,8 @@
     {
       "type": "wokwi-led",
       "id": "fl11",
-      "top": -120,
-      "left": -420,
+      "top": -110,
+      "left": -270,
       "attrs": {
         "color": "white"
       }
@@ -105,7 +105,7 @@
       "type": "wokwi-resistor",
       "id": "rfl11",
       "top": -50,
-      "left": -420,
+      "left": -270,
       "attrs": {
         "value": "220"
       },
@@ -115,7 +115,7 @@
       "type": "wokwi-buzzer",
       "id": "bz",
       "top": 150,
-      "left": 330,
+      "left": 360,
       "attrs": {
         "volume": "0.1"
       }
@@ -123,7 +123,7 @@
     {
       "type": "wokwi-pushbutton",
       "id": "btnL",
-      "top": 260,
+      "top": 190,
       "left": -330,
       "attrs": {
         "color": "green",
@@ -133,7 +133,7 @@
     {
       "type": "wokwi-pushbutton",
       "id": "btnV",
-      "top": 340,
+      "top": 270,
       "left": -330,
       "attrs": {
         "color": "red",
@@ -143,15 +143,15 @@
     {
       "type": "wokwi-74hc165",
       "id": "sr",
-      "top": 470,
-      "left": 330,
+      "top": 520,
+      "left": 400,
       "attrs": {}
     },
     {
       "type": "wokwi-max7219-matrix",
       "id": "mx",
-      "top": 330,
-      "left": 600,
+      "top": 260,
+      "left": 560,
       "attrs": {
         "color": "lime"
       }
@@ -159,8 +159,8 @@
     {
       "type": "wokwi-slide-switch",
       "id": "hall0",
-      "top": 470,
-      "left": 130,
+      "top": 520,
+      "left": -200,
       "attrs": {
         "value": "1"
       }
@@ -168,8 +168,8 @@
     {
       "type": "wokwi-resistor",
       "id": "pu0",
-      "top": 560,
-      "left": 140,
+      "top": 590,
+      "left": -190,
       "attrs": {
         "value": "10000"
       },
@@ -178,8 +178,8 @@
     {
       "type": "wokwi-rgb-led",
       "id": "cp0",
-      "top": 350,
-      "left": 140,
+      "top": 330,
+      "left": -190,
       "attrs": {
         "common": "cathode"
       }
@@ -188,7 +188,7 @@
       "type": "wokwi-resistor",
       "id": "rr0",
       "top": 400,
-      "left": 115,
+      "left": -215,
       "attrs": {
         "value": "220"
       },
@@ -198,7 +198,7 @@
       "type": "wokwi-resistor",
       "id": "rg0",
       "top": 400,
-      "left": 155,
+      "left": -175,
       "attrs": {
         "value": "220"
       },
@@ -207,8 +207,8 @@
     {
       "type": "wokwi-slide-switch",
       "id": "hall1",
-      "top": 470,
-      "left": 240,
+      "top": 520,
+      "left": -90,
       "attrs": {
         "value": "1"
       }
@@ -216,8 +216,8 @@
     {
       "type": "wokwi-resistor",
       "id": "pu1",
-      "top": 560,
-      "left": 250,
+      "top": 590,
+      "left": -80,
       "attrs": {
         "value": "10000"
       },
@@ -226,8 +226,8 @@
     {
       "type": "wokwi-rgb-led",
       "id": "cp1",
-      "top": 350,
-      "left": 250,
+      "top": 330,
+      "left": -80,
       "attrs": {
         "common": "cathode"
       }
@@ -236,7 +236,7 @@
       "type": "wokwi-resistor",
       "id": "rr1",
       "top": 400,
-      "left": 225,
+      "left": -105,
       "attrs": {
         "value": "220"
       },
@@ -246,7 +246,7 @@
       "type": "wokwi-resistor",
       "id": "rg1",
       "top": 400,
-      "left": 265,
+      "left": -65,
       "attrs": {
         "value": "220"
       },
@@ -255,8 +255,8 @@
     {
       "type": "wokwi-slide-switch",
       "id": "hall2",
-      "top": 470,
-      "left": 350,
+      "top": 520,
+      "left": 20,
       "attrs": {
         "value": "1"
       }
@@ -264,8 +264,8 @@
     {
       "type": "wokwi-resistor",
       "id": "pu2",
-      "top": 560,
-      "left": 360,
+      "top": 590,
+      "left": 30,
       "attrs": {
         "value": "10000"
       },
@@ -274,8 +274,8 @@
     {
       "type": "wokwi-rgb-led",
       "id": "cp2",
-      "top": 350,
-      "left": 360,
+      "top": 330,
+      "left": 30,
       "attrs": {
         "common": "cathode"
       }
@@ -284,7 +284,7 @@
       "type": "wokwi-resistor",
       "id": "rr2",
       "top": 400,
-      "left": 335,
+      "left": 5,
       "attrs": {
         "value": "220"
       },
@@ -294,7 +294,7 @@
       "type": "wokwi-resistor",
       "id": "rg2",
       "top": 400,
-      "left": 375,
+      "left": 45,
       "attrs": {
         "value": "220"
       },
@@ -303,8 +303,8 @@
     {
       "type": "wokwi-slide-switch",
       "id": "hall3",
-      "top": 470,
-      "left": 460,
+      "top": 520,
+      "left": 130,
       "attrs": {
         "value": "1"
       }
@@ -312,8 +312,8 @@
     {
       "type": "wokwi-resistor",
       "id": "pu3",
-      "top": 560,
-      "left": 470,
+      "top": 590,
+      "left": 140,
       "attrs": {
         "value": "10000"
       },
@@ -322,8 +322,8 @@
     {
       "type": "wokwi-rgb-led",
       "id": "cp3",
-      "top": 350,
-      "left": 470,
+      "top": 330,
+      "left": 140,
       "attrs": {
         "common": "cathode"
       }
@@ -332,7 +332,7 @@
       "type": "wokwi-resistor",
       "id": "rr3",
       "top": 400,
-      "left": 445,
+      "left": 115,
       "attrs": {
         "value": "220"
       },
@@ -342,7 +342,7 @@
       "type": "wokwi-resistor",
       "id": "rg3",
       "top": 400,
-      "left": 485,
+      "left": 155,
       "attrs": {
         "value": "220"
       },
