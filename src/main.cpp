@@ -72,7 +72,7 @@ void updateLights() {
     bool prev = lightsOn;
     if (!lightsOn && lux < 50) lightsOn = true;        // histeresis: prende <50 lux
     else if (lightsOn && lux > 120) lightsOn = false;  // apaga >120 lux
-    if (prev != lightsOn) Serial.printf("Luces %s (%.0f lux)\n", lightsOn ? "ON" : "OFF", lux);
+    if (prev != lightsOn) Serial.printf("Luces %s (%.0f lux)\r\n", lightsOn ? "ON" : "OFF", lux);
   }
   bool flash = millis() < goalUntil;  // durante un gol los reflectores parpadean
   int target[2];
@@ -139,7 +139,7 @@ void updateParking() {
   if (bits != lastBits) { lastBits = bits; drawMatrix(); }
   int now = freeSpots();
   if (now != before) {
-    Serial.printf("Estacionamiento: %d libres\n", now);
+    Serial.printf("Estacionamiento: %d libres\r\n", now);
     if (now == 0) PLAY(M_FULL);
   }
 }
@@ -158,10 +158,10 @@ void showScore() {
 void updateScoreboard() {
   static int lastL = -1, lastV = -1;
   if (scoreLocal != lastL || scoreVisit != lastV) { lastL = scoreLocal; lastV = scoreVisit; showScore(); }
-  static unsigned long lastLog = 0;   // estado por serial cada segundo
-  if (millis() - lastLog >= 1000) {
-    lastLog = millis();
-    Serial.printf("%02d' | LOC %d - %d VIS | Lugares libres: %d | Luces: %s\n",
+  static int lastMin = -1;            // una linea de estado por cada minuto de partido
+  if (minuteGame != lastMin) {
+    lastMin = minuteGame;
+    Serial.printf("%02d' | LOC %d - %d VIS | Lugares libres: %d | Luces: %s\r\n",
                   minuteGame, scoreLocal, scoreVisit, freeSpots(), lightsOn ? "ON" : "OFF");
   }
 }
@@ -249,7 +249,7 @@ void goal(bool local) {
   (local ? scoreLocal : scoreVisit)++;
   goalUntil = millis() + 3000;
   PLAY(M_GOAL);
-  Serial.printf("GOL %s -> %d-%d\n", local ? "local" : "visita", scoreLocal, scoreVisit);
+  Serial.printf("GOL %s -> %d-%d\r\n", local ? "local" : "visita", scoreLocal, scoreVisit);
 }
 
 void updateButtons() {
