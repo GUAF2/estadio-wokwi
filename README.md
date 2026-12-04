@@ -1,24 +1,34 @@
-# Maqueta de estadio de futbol (ESP32 + Wokwi)
+# Estadio ESP32
 
-Proof of concept de los componentes, simulado en Wokwi desde VS Code.
+Maqueta de un estadio de futbol hecha con un ESP32 y simulada en Wokwi desde VS Code. Es una prueba de concepto de cada componente.
 
-| Componente | Pines | Que hace |
-|---|---|---|
-| OLED SSD1306 (0x3C) | SDA 21, SCL 22 | Rota cada 3 s: cancha 4-3-3 vs 4-4-2, jugador destacado, 3 anuncios. En gol muestra "GOOOL!" |
-| 2 displays de 7 segmentos (catodo comun) + 2x 74HC595 | DIN 18, CLK 19 (compartidos con el reloj del 74HC165), latch 5 | Marcador: izquierda local, derecha visita (0-9). Una resistencia de 220 por display en el comun. El minuto, lugares libres y luces salen por el monitor serial |
-| LDR + 2 grupos de LEDs blancos | AO 34, LEDs 25 y 26 | Luces automaticas con histeresis (prenden < 50 lux, apagan > 120 lux) y fade |
-| Buzzer | 15 | Melodia de inicio, de gol, de estacionamiento lleno y silbato final |
-| 4 Hall (A3144) -> 74HC165 + 4 LED bicolor | 74HC165: Q7 35, CP 19 (reloj compartido), PL 4; bicolor R 16/32/23/27, G 17/33/13/14 | Los Hall (simulados con switch) entran por el registro de desplazamiento. Bicolor: rojo ocupado, verde libre |
-| 2 botones | GPIO 0 (gol local), GPIO 12 (gol visita) | Suman gol. Tras el minuto 90 reinician el partido |
+Materia: Sistemas Programables. Instituto Tecnologico de Tijuana.
+Autor: Fernando Andre Urrea Gonzalez (C22211401).
 
-Wokwi no tiene pieza nativa de sensor Hall, asi que se simula con un slide switch conectado como un A3144: switch a la izquierda = iman presente = LOW = lugar ocupado.
+## Que hace
 
-El reloj va acelerado: 1 s real = 1 minuto de partido, se detiene en el 90.
+Pantalla OLED: muestra la cancha con los jugadores, un jugador destacado y anuncios de publicidad. Cuando hay gol muestra "GOOOL!".
 
-## Uso
-1. Instalar la extension Wokwi Simulator (en VSCodium ya esta). Para compilar basta PlatformIO Core (`pip install platformio`).
-2. Compilar: `pio run` (o el boton Build de PlatformIO).
-3. Wokwi: `F1` > "Wokwi: Start Simulator". La primera vez pide licencia: `F1` > "Wokwi: Request a new License" (gratis, abre el navegador).
-4. Para probar las luces, hacer clic en el LDR y mover el slider de lux.
+Marcador: dos displays de 7 segmentos, uno para el local y otro para la visita. Se manejan con dos 74HC595.
 
-`diagram.json` se genera con `python3 gen_diagram.py`; tambien se puede editar a mano o desde el editor visual de Wokwi.
+Luces automaticas: un sensor de luz (LDR) prende los reflectores cuando oscurece y los apaga cuando hay luz.
+
+Buzzer: toca una melodia al iniciar, otra cuando hay gol, un aviso cuando el estacionamiento se llena y el silbato final.
+
+Estacionamiento: 4 lugares. Cada uno tiene un sensor Hall y un LED bicolor, rojo si esta ocupado y verde si esta libre. Los sensores se leen con un 74HC165.
+
+Botones: dos botones suman gol al local y a la visita. El reloj del partido va acelerado (1 segundo es 1 minuto) y el estado sale por el monitor serial.
+
+## Como simularlo
+
+1. Abrir la carpeta en VS Code con la extension Wokwi Simulator instalada.
+2. Compilar con PlatformIO: pio run
+3. Presionar F1 y elegir "Wokwi: Start Simulator". La primera vez pide una licencia gratis ("Wokwi: Request a new License").
+
+En Wokwi no existe el sensor Hall, asi que se simula con un switch: a la izquierda hay un iman (lugar ocupado) y a la derecha no (lugar libre).
+
+## Archivos
+
+src/main.cpp: el programa.
+diagram.json: el circuito de Wokwi (se genera con gen_diagram.py).
+wokwi.toml y platformio.ini: configuracion del simulador y de la compilacion.
