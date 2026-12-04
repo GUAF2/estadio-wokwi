@@ -1,11 +1,10 @@
 // Maqueta de estadio de futbol - proof of concept (ESP32 + Wokwi)
-// Componentes: OLED (jugadores/publicidad), LCD (marcador), luces automaticas (LDR),
+// Componentes: OLED (jugadores/publicidad), 2 displays de 7 segmentos (marcador), luces automaticas (LDR),
 // buzzer (melodias), estacionamiento (Hall + LED bicolor).
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
-#include <LiquidCrystal_I2C.h>
 
 // ---------- Pines ----------
 const int PIN_SDA = 21, PIN_SCL = 22;
@@ -15,8 +14,10 @@ const int PIN_BUZZER = 15;
 const int PIN_BTN_LOCAL = 0, PIN_BTN_VISIT = 12;
 const int N_SPOTS = 4;
 // 74HC165 (lee los 4 Hall) y matriz MAX7219 8x8
-const int PIN_165_Q7 = 35, PIN_165_CP = 5, PIN_165_PL = 4;
-const int PIN_MX_DIN = 18, PIN_MX_CLK = 19, PIN_MX_CS = 2;
+const int PIN_165_Q7 = 35, PIN_165_PL = 4;   // el reloj es PIN_BUS_CLK
+// Bus compartido: matriz MAX7219 + 2x 74HC595 (marcador) + reloj del 74HC165
+const int PIN_BUS_DIN = 18, PIN_BUS_CLK = 19, PIN_MX_CS = 2, PIN_595_LATCH = 5;
+const int PIN_MX_DIN = PIN_BUS_DIN, PIN_MX_CLK = PIN_BUS_CLK, PIN_165_CP = PIN_BUS_CLK;
 const int PIN_SPOT_R[N_SPOTS] = {16, 32, 23, 27};
 const int PIN_SPOT_G[N_SPOTS] = {17, 33, 13, 14};
 
@@ -24,7 +25,6 @@ const int PIN_SPOT_G[N_SPOTS] = {17, 33, 13, 14};
 const int CH_BUZZER = 0, CH_FLOOD0 = 1;
 
 Adafruit_SSD1306 oled(128, 64, &Wire, -1);
-LiquidCrystal_I2C lcd(0x27, 16, 2);
 
 // ---------- Estado del partido ----------
 int scoreLocal = 0, scoreVisit = 0;
@@ -144,16 +144,26 @@ void updateParking() {
   }
 }
 
-// ---------- LCD: marcador ----------
-void updateLcd() {
-  static unsigned long last = 0;
-  if (millis() - last < 200) return;
-  last = millis();
-  char l0[17], l1[17];
-  snprintf(l0, sizeof l0, "LOC %d - %d VIS", scoreLocal, scoreVisit);
-  snprintf(l1, sizeof l1, "%02d' Lib:%d L:%s", minuteGame, freeSpots(), lightsOn ? "ON" : "OFF");
-  lcd.setCursor(0, 0); lcd.printf("%-16s", l0);
-  lcd.setCursor(0, 1); lcd.printf("%-16s", l1);
+// ---------- Marcador: 2 displays de 7 segmentos (catodo comun) via 2x 74HC595 ----------
+// Bits: Q0..Q6 = segmentos A..G
+const uint8_t SEG[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+
+void showScore() {
+  // El primer byte enviado queda en el ultimo 595 (visitante), el segundo en el primero (local)
+  shiftOut(PIN_BUS_DIN, PIN_BUS_CLK, MSBFIRST, SEG[scoreVisit % 10]);
+  shiftOut(PIN_BUS_DIN, PIN_BUS_CLK, MSBFIRST, SEG[scoreLocal % 10]);
+  digitalWrite(PIN_595_LATCH, HIGH); digitalWrite(PIN_595_LATCH, LOW);
+}
+
+void updateScoreboard() {
+  static int lastL = -1, lastV = -1;
+  if (scoreLocal != lastL || scoreVisit != lastV) { lastL = scoreLocal; lastV = scoreVisit; showScore(); }
+  static unsigned long lastLog = 0;   // estado por serial cada segundo
+  if (millis() - lastLog >= 1000) {
+    lastLog = millis();
+    Serial.printf("%02d' | LOC %d - %d VIS | Lugares libres: %d | Luces: %s\n",
+                  minuteGame, scoreLocal, scoreVisit, freeSpots(), lightsOn ? "ON" : "OFF");
+  }
 }
 
 // ---------- OLED: jugadores y publicidad ----------
@@ -269,6 +279,7 @@ void setup() {
   }
   pinMode(PIN_165_Q7, INPUT); pinMode(PIN_165_CP, OUTPUT); pinMode(PIN_165_PL, OUTPUT);
   digitalWrite(PIN_165_PL, HIGH);
+  pinMode(PIN_595_LATCH, OUTPUT); digitalWrite(PIN_595_LATCH, LOW);
   pinMode(PIN_MX_DIN, OUTPUT); pinMode(PIN_MX_CLK, OUTPUT); pinMode(PIN_MX_CS, OUTPUT);
   digitalWrite(PIN_MX_CS, HIGH);
   mxInit();
@@ -276,9 +287,7 @@ void setup() {
   for (int i = 0; i < 2; i++) { ledcSetup(CH_FLOOD0 + i, 5000, 8); ledcAttachPin(PIN_FLOOD[i], CH_FLOOD0 + i); }
   analogReadResolution(12);
 
-  lcd.init(); lcd.backlight();
   if (!oled.begin(SSD1306_SWITCHCAPVCC, 0x3C)) Serial.println("OLED no encontrada");
-  lcd.setCursor(0, 0); lcd.print("  ESTADIO  ITT  ");
   PLAY(M_START);
   for (unsigned long t = millis(); millis() - t < 1200;) updateBuzzer();
   lastMinute = millis();
@@ -291,6 +300,6 @@ void loop() {
   updateParking();
   updateLights();
   updateBuzzer();
-  updateLcd();
+  updateScoreboard();
   updateOled();
 }

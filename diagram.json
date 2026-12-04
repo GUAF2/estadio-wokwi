@@ -20,12 +20,55 @@
       }
     },
     {
-      "type": "wokwi-lcd1602",
-      "id": "lcd",
-      "top": -60,
+      "type": "wokwi-7segment",
+      "id": "segA",
+      "top": -110,
       "left": 330,
       "attrs": {
-        "pins": "i2c"
+        "common": "cathode",
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-7segment",
+      "id": "segB",
+      "top": -110,
+      "left": 450,
+      "attrs": {
+        "common": "cathode",
+        "color": "red"
+      }
+    },
+    {
+      "type": "wokwi-74hc595",
+      "id": "ssa",
+      "top": 0,
+      "left": 330,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-74hc595",
+      "id": "ssb",
+      "top": 0,
+      "left": 450,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rcom0",
+      "top": -150,
+      "left": 330,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rcom1",
+      "top": -150,
+      "left": 450,
+      "attrs": {
+        "value": "220"
       }
     },
     {
@@ -114,7 +157,7 @@
     {
       "type": "wokwi-buzzer",
       "id": "bz",
-      "top": 150,
+      "top": 190,
       "left": 360,
       "attrs": {
         "volume": "0.1"
@@ -375,27 +418,195 @@
       []
     ],
     [
-      "lcd:GND",
+      "ssa:Q0",
+      "segA:A",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q1",
+      "segA:B",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q2",
+      "segA:C",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q3",
+      "segA:D",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q4",
+      "segA:E",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q5",
+      "segA:F",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q6",
+      "segA:G",
+      "orange",
+      []
+    ],
+    [
+      "segA:COM",
+      "rcom0:1",
+      "black",
+      []
+    ],
+    [
+      "rcom0:2",
       "esp:GND.2",
       "black",
       []
     ],
     [
-      "lcd:VCC",
+      "ssa:VCC",
       "esp:3V3",
       "red",
       []
     ],
     [
-      "lcd:SDA",
-      "esp:21",
+      "ssa:MR",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ssa:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ssa:OE",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ssa:SHCP",
+      "esp:19",
+      "yellow",
+      []
+    ],
+    [
+      "ssa:STCP",
+      "esp:5",
       "blue",
       []
     ],
     [
-      "lcd:SCL",
-      "esp:22",
+      "ssb:Q0",
+      "segB:A",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q1",
+      "segB:B",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q2",
+      "segB:C",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q3",
+      "segB:D",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q4",
+      "segB:E",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q5",
+      "segB:F",
+      "orange",
+      []
+    ],
+    [
+      "ssb:Q6",
+      "segB:G",
+      "orange",
+      []
+    ],
+    [
+      "segB:COM",
+      "rcom1:1",
+      "black",
+      []
+    ],
+    [
+      "rcom1:2",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ssb:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ssb:MR",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "ssb:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ssb:OE",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "ssb:SHCP",
+      "esp:19",
       "yellow",
+      []
+    ],
+    [
+      "ssb:STCP",
+      "esp:5",
+      "blue",
+      []
+    ],
+    [
+      "esp:18",
+      "ssa:DS",
+      "orange",
+      []
+    ],
+    [
+      "ssa:Q7S",
+      "ssb:DS",
+      "orange",
       []
     ],
     [
@@ -580,7 +791,7 @@
     ],
     [
       "sr:CP",
-      "esp:5",
+      "esp:19",
       "yellow",
       []
     ],

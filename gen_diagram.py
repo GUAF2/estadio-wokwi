@@ -13,10 +13,23 @@ GND = ["esp:GND.1", "esp:GND.2", "esp:GND.3"]
 
 # Pantallas I2C (SDA=21, SCL=22)
 part("board-ssd1306", "oled", 330, -230, {"i2cAddress": "0x3c"})
-part("wokwi-lcd1602", "lcd", 330, -60, {"pins": "i2c"})
-for d in ("oled", "lcd"):
-    wire(f"{d}:GND", "esp:GND.2", "black"); wire(f"{d}:VCC", "esp:3V3", "red")
-    wire(f"{d}:SDA", "esp:21", "blue"); wire(f"{d}:SCL", "esp:22", "yellow")
+wire("oled:GND", "esp:GND.2", "black"); wire("oled:VCC", "esp:3V3", "red")
+wire("oled:SDA", "esp:21", "blue"); wire("oled:SCL", "esp:22", "yellow")
+
+# Marcador: 2 displays de 7 segmentos (catodo comun) manejados por 2x 74HC595 en cadena.
+# Comparten DIN (18) y CLK (19) con la matriz MAX7219; el latch de los 595 es GPIO5.
+part("wokwi-7segment", "segA", 330, -110, {"common": "cathode", "color": "red"})
+part("wokwi-7segment", "segB", 450, -110, {"common": "cathode", "color": "red"})
+part("wokwi-74hc595", "ssa", 330, 0)
+part("wokwi-74hc595", "ssb", 450, 0)
+for n, (ic, seg) in enumerate((("ssa", "segA"), ("ssb", "segB"))):
+    for q, s in enumerate("ABCDEFG"): wire(f"{ic}:Q{q}", f"{seg}:{s}", "orange")
+    part("wokwi-resistor", f"rcom{n}", 330 + n * 120, -150, {"value": "220"})
+    wire(f"{seg}:COM", f"rcom{n}:1", "black"); wire(f"rcom{n}:2", "esp:GND.2", "black")
+    wire(f"{ic}:VCC", "esp:3V3", "red"); wire(f"{ic}:MR", "esp:3V3", "red")
+    wire(f"{ic}:GND", "esp:GND.2", "black"); wire(f"{ic}:OE", "esp:GND.2", "black")
+    wire(f"{ic}:SHCP", "esp:19", "yellow"); wire(f"{ic}:STCP", "esp:5", "blue")
+wire("esp:18", "ssa:DS", "orange"); wire("ssa:Q7S", "ssb:DS", "orange")
 
 # Luces automaticas: LDR (AO=34) + 2 grupos de reflectores
 part("wokwi-photoresistor-sensor", "ldr", -330, 40)
@@ -29,7 +42,7 @@ for n, (pin, y) in enumerate([("25", -230), ("26", -110)]):
         wire(f"esp:{pin}", f"{r}:1", "white"); wire(f"{r}:2", f"{led}:A", "white"); wire(f"{led}:C", "esp:GND.1", "black")
 
 # Buzzer (GPIO15)
-part("wokwi-buzzer", "bz", 360, 150, {"volume": "0.1"})
+part("wokwi-buzzer", "bz", 360, 190, {"volume": "0.1"})
 wire("bz:1", "esp:GND.3", "black"); wire("bz:2", "esp:15", "purple")
 
 # Botones de gol (GPIO0 local, GPIO12 visitante)
@@ -40,7 +53,7 @@ wire("btnV:1.l", "esp:GND.1", "black"); wire("btnV:2.r", "esp:12", "red")
 
 # Estacionamiento: 4 Hall A3144 (simulados con switch) -> 74HC165 -> ESP32 -> matriz MAX7219 8x8 + LED bicolor
 # Switch izquierda = iman presente = LOW = lugar ocupado. Pull-up de 10k en cada entrada (A3144 es colector abierto).
-Q7, CP, PL = "35", "5", "4"          # 74HC165
+Q7, CP, PL = "35", "19", "4"         # 74HC165 (CP comparte el reloj GPIO19)
 DIN, CLK, CS = "18", "19", "2"       # MAX7219
 SR = ["16", "32", "23", "27"]; SG = ["17", "33", "13", "14"]
 part("wokwi-74hc165", "sr", 400, 520)
