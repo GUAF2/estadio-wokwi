@@ -8,7 +8,7 @@ Proof of concept de los componentes, simulado en Wokwi desde VS Code.
 | LCD 16x2 I2C (0x27) | SDA 21, SCL 22 | Marcador, minuto, lugares libres, estado de luces |
 | LDR + 2 grupos de LEDs blancos | AO 34, LEDs 25 y 26 | Luces automaticas con histeresis (prenden < 50 lux, apagan > 120 lux) y fade |
 | Buzzer | 15 | Melodia de inicio, de gol, de estacionamiento lleno y silbato final |
-| 4 sensores Hall + 4 LED bicolor | Hall 4, 5, 18, 19; bicolor R 16/32/23/27, G 17/33/13/14 | Rojo = ocupado, verde = libre |
+| 4 Hall (A3144) -> 74HC165 -> matriz MAX7219 8x8 + 4 LED bicolor | 74HC165: Q7 35, CP 5, PL 4; matriz: DIN 18, CLK 19, CS 2; bicolor R 16/32/23/27, G 17/33/13/14 | Como la imagen de referencia: los Hall entran por el registro de desplazamiento (el CD74HC4067 no existe en Wokwi). Matriz: un cuadro 4x4 por lugar, relleno = ocupado, contorno = libre. Bicolor: rojo ocupado, verde libre |
 | 2 botones | GPIO 0 (gol local), GPIO 12 (gol visita) | Suman gol. Tras el minuto 90 reinician el partido |
 
 Wokwi no tiene pieza nativa de sensor Hall, asi que se simula con un slide switch conectado como un A3144: switch a la izquierda = iman presente = LOW = lugar ocupado.

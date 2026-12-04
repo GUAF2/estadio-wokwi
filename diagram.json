@@ -52,7 +52,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-led",
@@ -71,7 +71,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-led",
@@ -90,7 +90,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-led",
@@ -109,7 +109,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-buzzer",
@@ -141,6 +141,22 @@
       }
     },
     {
+      "type": "wokwi-74hc165",
+      "id": "sr",
+      "top": 470,
+      "left": 330,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-max7219-matrix",
+      "id": "mx",
+      "top": 330,
+      "left": 600,
+      "attrs": {
+        "color": "lime"
+      }
+    },
+    {
       "type": "wokwi-slide-switch",
       "id": "hall0",
       "top": 470,
@@ -148,6 +164,16 @@
       "attrs": {
         "value": "1"
       }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "pu0",
+      "top": 560,
+      "left": 140,
+      "attrs": {
+        "value": "10000"
+      },
+      "rotate": 90
     },
     {
       "type": "wokwi-rgb-led",
@@ -166,7 +192,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-resistor",
@@ -176,7 +202,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-slide-switch",
@@ -186,6 +212,16 @@
       "attrs": {
         "value": "1"
       }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "pu1",
+      "top": 560,
+      "left": 250,
+      "attrs": {
+        "value": "10000"
+      },
+      "rotate": 90
     },
     {
       "type": "wokwi-rgb-led",
@@ -204,7 +240,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-resistor",
@@ -214,7 +250,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-slide-switch",
@@ -224,6 +260,16 @@
       "attrs": {
         "value": "1"
       }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "pu2",
+      "top": 560,
+      "left": 360,
+      "attrs": {
+        "value": "10000"
+      },
+      "rotate": 90
     },
     {
       "type": "wokwi-rgb-led",
@@ -242,7 +288,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-resistor",
@@ -252,7 +298,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-slide-switch",
@@ -262,6 +308,16 @@
       "attrs": {
         "value": "1"
       }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "pu3",
+      "top": 560,
+      "left": 470,
+      "attrs": {
+        "value": "10000"
+      },
+      "rotate": 90
     },
     {
       "type": "wokwi-rgb-led",
@@ -280,7 +336,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     },
     {
       "type": "wokwi-resistor",
@@ -290,7 +346,7 @@
       "attrs": {
         "value": "220"
       },
-      "rotate": "90"
+      "rotate": 90
     }
   ],
   "connections": [
@@ -469,6 +525,102 @@
       []
     ],
     [
+      "sr:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "sr:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:CE",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:DS",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:D4",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:D5",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:D6",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:D7",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "sr:Q7",
+      "esp:35",
+      "orange",
+      []
+    ],
+    [
+      "sr:CP",
+      "esp:5",
+      "yellow",
+      []
+    ],
+    [
+      "sr:PL",
+      "esp:4",
+      "blue",
+      []
+    ],
+    [
+      "mx:VCC",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "mx:GND",
+      "esp:GND.2",
+      "black",
+      []
+    ],
+    [
+      "mx:DIN",
+      "esp:18",
+      "orange",
+      []
+    ],
+    [
+      "mx:CLK",
+      "esp:19",
+      "yellow",
+      []
+    ],
+    [
+      "mx:CS",
+      "esp:2",
+      "blue",
+      []
+    ],
+    [
       "hall0:1",
       "esp:GND.2",
       "black",
@@ -476,8 +628,20 @@
     ],
     [
       "hall0:2",
-      "esp:4",
+      "sr:D0",
       "gray",
+      []
+    ],
+    [
+      "pu0:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pu0:2",
+      "sr:D0",
+      "red",
       []
     ],
     [
@@ -518,8 +682,20 @@
     ],
     [
       "hall1:2",
-      "esp:5",
+      "sr:D1",
       "gray",
+      []
+    ],
+    [
+      "pu1:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pu1:2",
+      "sr:D1",
+      "red",
       []
     ],
     [
@@ -560,8 +736,20 @@
     ],
     [
       "hall2:2",
-      "esp:18",
+      "sr:D2",
       "gray",
+      []
+    ],
+    [
+      "pu2:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pu2:2",
+      "sr:D2",
+      "red",
       []
     ],
     [
@@ -602,8 +790,20 @@
     ],
     [
       "hall3:2",
-      "esp:19",
+      "sr:D3",
       "gray",
+      []
+    ],
+    [
+      "pu3:1",
+      "esp:3V3",
+      "red",
+      []
+    ],
+    [
+      "pu3:2",
+      "sr:D3",
+      "red",
       []
     ],
     [

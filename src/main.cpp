@@ -14,7 +14,9 @@ const int PIN_FLOOD[2] = {25, 26};
 const int PIN_BUZZER = 15;
 const int PIN_BTN_LOCAL = 0, PIN_BTN_VISIT = 12;
 const int N_SPOTS = 4;
-const int PIN_HALL[N_SPOTS] = {4, 5, 18, 19};
+// 74HC165 (lee los 4 Hall) y matriz MAX7219 8x8
+const int PIN_165_Q7 = 35, PIN_165_CP = 5, PIN_165_PL = 4;
+const int PIN_MX_DIN = 18, PIN_MX_CLK = 19, PIN_MX_CS = 2;
 const int PIN_SPOT_R[N_SPOTS] = {16, 32, 23, 27};
 const int PIN_SPOT_G[N_SPOTS] = {17, 33, 13, 14};
 
@@ -90,13 +92,51 @@ void updateLights() {
 bool occupied[N_SPOTS];
 int freeSpots() { int f = 0; for (bool o : occupied) f += !o; return f; }
 
+uint8_t read165() {  // D0..D7 -> bit0..bit7 (el primer bit que sale es D7)
+  digitalWrite(PIN_165_PL, LOW); delayMicroseconds(5); digitalWrite(PIN_165_PL, HIGH);
+  uint8_t v = 0;
+  for (int i = 0; i < 8; i++) {
+    v = (v << 1) | digitalRead(PIN_165_Q7);
+    digitalWrite(PIN_165_CP, HIGH); delayMicroseconds(2); digitalWrite(PIN_165_CP, LOW);
+  }
+  return v;
+}
+
+void mxSend(uint8_t reg, uint8_t val) {
+  digitalWrite(PIN_MX_CS, LOW);
+  shiftOut(PIN_MX_DIN, PIN_MX_CLK, MSBFIRST, reg);
+  shiftOut(PIN_MX_DIN, PIN_MX_CLK, MSBFIRST, val);
+  digitalWrite(PIN_MX_CS, HIGH);
+}
+
+void mxInit() {
+  mxSend(0x0F, 0); mxSend(0x09, 0); mxSend(0x0B, 7); mxSend(0x0A, 4); mxSend(0x0C, 1);
+  for (int r = 1; r <= 8; r++) mxSend(r, 0);
+}
+
+// Cada lugar es un cuadro de 4x4: relleno = ocupado, solo contorno = libre
+void drawMatrix() {
+  const uint8_t FULL[4] = {0xF, 0xF, 0xF, 0xF}, RING[4] = {0xF, 0x9, 0x9, 0xF};
+  for (int row = 0; row < 8; row++) {
+    int sy = row / 4, ry = row % 4, line = 0;
+    for (int sx = 0; sx < 2; sx++) {
+      int spot = sy * 2 + sx;
+      line |= (occupied[spot] ? FULL[ry] : RING[ry]) << (sx ? 0 : 4);
+    }
+    mxSend(row + 1, line);
+  }
+}
+
 void updateParking() {
   int before = freeSpots();
+  uint8_t bits = read165();
   for (int i = 0; i < N_SPOTS; i++) {
-    occupied[i] = digitalRead(PIN_HALL[i]) == LOW;   // Hall tipo A3144: iman presente = LOW
+    occupied[i] = !(bits & (1 << i));                // Hall A3144: iman presente = LOW
     digitalWrite(PIN_SPOT_R[i], occupied[i]);        // bicolor: rojo ocupado
     digitalWrite(PIN_SPOT_G[i], !occupied[i]);       // verde libre
   }
+  static uint8_t lastBits = 0xFF;
+  if (bits != lastBits) { lastBits = bits; drawMatrix(); }
   int now = freeSpots();
   if (now != before) {
     Serial.printf("Estacionamiento: %d libres\n", now);
@@ -225,9 +265,13 @@ void setup() {
   Wire.begin(PIN_SDA, PIN_SCL);
   pinMode(PIN_BTN_LOCAL, INPUT_PULLUP); pinMode(PIN_BTN_VISIT, INPUT_PULLUP);
   for (int i = 0; i < N_SPOTS; i++) {
-    pinMode(PIN_HALL[i], INPUT_PULLUP);
     pinMode(PIN_SPOT_R[i], OUTPUT); pinMode(PIN_SPOT_G[i], OUTPUT);
   }
+  pinMode(PIN_165_Q7, INPUT); pinMode(PIN_165_CP, OUTPUT); pinMode(PIN_165_PL, OUTPUT);
+  digitalWrite(PIN_165_PL, HIGH);
+  pinMode(PIN_MX_DIN, OUTPUT); pinMode(PIN_MX_CLK, OUTPUT); pinMode(PIN_MX_CS, OUTPUT);
+  digitalWrite(PIN_MX_CS, HIGH);
+  mxInit();
   ledcSetup(CH_BUZZER, 2000, 8); ledcAttachPin(PIN_BUZZER, CH_BUZZER);
   for (int i = 0; i < 2; i++) { ledcSetup(CH_FLOOD0 + i, 5000, 8); ledcAttachPin(PIN_FLOOD[i], CH_FLOOD0 + i); }
   analogReadResolution(12);
