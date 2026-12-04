@@ -17,7 +17,7 @@ wire("oled:GND", "esp:GND.2", "black"); wire("oled:VCC", "esp:3V3", "red")
 wire("oled:SDA", "esp:21", "blue"); wire("oled:SCL", "esp:22", "yellow")
 
 # Marcador: 2 displays de 7 segmentos (catodo comun) manejados por 2x 74HC595 en cadena.
-# Comparten DIN (18) y CLK (19) con la matriz MAX7219; el latch de los 595 es GPIO5.
+# Comparten DIN (18) y CLK (19) con el reloj del 74HC165; el latch de los 595 es GPIO5.
 part("wokwi-7segment", "segA", 330, -110, {"common": "cathode", "color": "red"})
 part("wokwi-7segment", "segB", 450, -110, {"common": "cathode", "color": "red"})
 part("wokwi-74hc595", "ssa", 330, 0)
@@ -51,19 +51,15 @@ part("wokwi-pushbutton", "btnV", -330, 270, {"color": "red", "label": "GOL VISIT
 wire("btnL:1.l", "esp:GND.1", "black"); wire("btnL:2.r", "esp:0", "green")
 wire("btnV:1.l", "esp:GND.1", "black"); wire("btnV:2.r", "esp:12", "red")
 
-# Estacionamiento: 4 Hall A3144 (simulados con switch) -> 74HC165 -> ESP32 -> matriz MAX7219 8x8 + LED bicolor
+# Estacionamiento: 4 Hall A3144 (simulados con switch) -> 74HC165 -> ESP32 + LED bicolor
 # Switch izquierda = iman presente = LOW = lugar ocupado. Pull-up de 10k en cada entrada (A3144 es colector abierto).
 Q7, CP, PL = "35", "19", "4"         # 74HC165 (CP comparte el reloj GPIO19)
-DIN, CLK, CS = "18", "19", "2"       # MAX7219
 SR = ["16", "32", "23", "27"]; SG = ["17", "33", "13", "14"]
 part("wokwi-74hc165", "sr", 400, 520)
 for p, t in (("VCC", "esp:3V3"), ("GND", "esp:GND.2"), ("CE", "esp:GND.2"), ("DS", "esp:GND.2"),
              ("D4", "esp:GND.2"), ("D5", "esp:GND.2"), ("D6", "esp:GND.2"), ("D7", "esp:GND.2")):
     wire(f"sr:{p}", t, "red" if p == "VCC" else "black")
 wire("sr:Q7", f"esp:{Q7}", "orange"); wire("sr:CP", f"esp:{CP}", "yellow"); wire("sr:PL", f"esp:{PL}", "blue")
-part("wokwi-max7219-matrix", "mx", 560, 260, {"color": "lime"})
-wire("mx:VCC", "esp:3V3", "red"); wire("mx:GND", "esp:GND.2", "black")
-wire("mx:DIN", f"esp:{DIN}", "orange"); wire("mx:CLK", f"esp:{CLK}", "yellow"); wire("mx:CS", f"esp:{CS}", "blue")
 for i in range(4):
     x = -200 + i * 110
     part("wokwi-slide-switch", f"hall{i}", x, 520, {"value": "1"})

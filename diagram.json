@@ -191,15 +191,6 @@
       "attrs": {}
     },
     {
-      "type": "wokwi-max7219-matrix",
-      "id": "mx",
-      "top": 260,
-      "left": 560,
-      "attrs": {
-        "color": "lime"
-      }
-    },
-    {
       "type": "wokwi-slide-switch",
       "id": "hall0",
       "top": 520,
@@ -798,36 +789,6 @@
     [
       "sr:PL",
       "esp:4",
-      "blue",
-      []
-    ],
-    [
-      "mx:VCC",
-      "esp:3V3",
-      "red",
-      []
-    ],
-    [
-      "mx:GND",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "mx:DIN",
-      "esp:18",
-      "orange",
-      []
-    ],
-    [
-      "mx:CLK",
-      "esp:19",
-      "yellow",
-      []
-    ],
-    [
-      "mx:CS",
-      "esp:2",
       "blue",
       []
     ],
