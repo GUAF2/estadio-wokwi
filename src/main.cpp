@@ -8,17 +8,16 @@
 #include <LiquidCrystal_I2C.h>
 
 // ---------- Pines ----------
-const int PIN_SDA = 21, PIN_SCL = 22;
-const int PIN_LDR = 34;
-const int PIN_FLOOD[2] = {25, 26};
-const int PIN_BUZZER = 15;
-const int PIN_BTN_LOCAL = 0, PIN_BTN_VISIT = 12;
+const int PIN_SDA = 19, PIN_SCL = 18;
+const int PIN_LDR = 36;  // VP
+const int PIN_FLOOD = 25;  // los 2 LED blancos comparten pin
+const int PIN_BUZZER = 26;
+const int PIN_BTN_LOCAL = 27, PIN_BTN_VISIT = 14;
 const int N_SPOTS = 4;
-// 74HC165 (lee los 4 Hall) y matriz MAX7219 8x8
-const int PIN_165_Q7 = 35, PIN_165_CP = 5, PIN_165_PL = 4;
-const int PIN_MX_DIN = 18, PIN_MX_CLK = 19, PIN_MX_CS = 2;
-const int PIN_SPOT_R[N_SPOTS] = {16, 32, 23, 27};
-const int PIN_SPOT_G[N_SPOTS] = {17, 33, 13, 14};
+// 74HC165 (lee los 4 Hall)
+const int PIN_165_Q7 = 5, PIN_165_CP = 17, PIN_165_PL = 16;
+const int PIN_SPOT_R[N_SPOTS] = {32, 12, 4, 2};
+const int PIN_SPOT_G[N_SPOTS] = {33, 13, 0, 15};
 
 // Canales LEDC
 const int CH_BUZZER = 0, CH_FLOOD0 = 1;
@@ -54,7 +53,7 @@ void updateBuzzer() {
 
 // ---------- Luces automaticas ----------
 bool lightsOn = false;
-int duty[2] = {0, 0};
+int duty = 0;
 unsigned long lastFade = 0;
 
 float readLux() {  // formula del ejemplo oficial de Wokwi (GAMMA 0.7, RL10 50k)
@@ -75,16 +74,12 @@ void updateLights() {
     if (prev != lightsOn) Serial.printf("Luces %s (%.0f lux)\n", lightsOn ? "ON" : "OFF", lux);
   }
   bool flash = millis() < goalUntil;  // durante un gol los reflectores parpadean
-  int target[2];
-  for (int i = 0; i < 2; i++)
-    target[i] = flash ? (((millis() / 150) % 2 == i) ? 255 : 30) : (lightsOn ? 255 : 0);
+  int target = flash ? (((millis() / 150) % 2) ? 255 : 30) : (lightsOn ? 255 : 0);
   if (millis() - lastFade > 8) {
     lastFade = millis();
-    for (int i = 0; i < 2; i++) {
-      duty[i] += (target[i] > duty[i]) ? 5 : (target[i] < duty[i] ? -5 : 0);
-      duty[i] = constrain(duty[i], 0, 255);
-      ledcWrite(CH_FLOOD0 + i, duty[i]);
-    }
+    duty += (target > duty) ? 5 : (target < duty ? -5 : 0);
+    duty = constrain(duty, 0, 255);
+    ledcWrite(CH_FLOOD0, duty);
   }
 }
 
@@ -102,31 +97,6 @@ uint8_t read165() {  // D0..D7 -> bit0..bit7 (el primer bit que sale es D7)
   return v;
 }
 
-void mxSend(uint8_t reg, uint8_t val) {
-  digitalWrite(PIN_MX_CS, LOW);
-  shiftOut(PIN_MX_DIN, PIN_MX_CLK, MSBFIRST, reg);
-  shiftOut(PIN_MX_DIN, PIN_MX_CLK, MSBFIRST, val);
-  digitalWrite(PIN_MX_CS, HIGH);
-}
-
-void mxInit() {
-  mxSend(0x0F, 0); mxSend(0x09, 0); mxSend(0x0B, 7); mxSend(0x0A, 4); mxSend(0x0C, 1);
-  for (int r = 1; r <= 8; r++) mxSend(r, 0);
-}
-
-// Cada lugar es un cuadro de 4x4: relleno = ocupado, solo contorno = libre
-void drawMatrix() {
-  const uint8_t FULL[4] = {0xF, 0xF, 0xF, 0xF}, RING[4] = {0xF, 0x9, 0x9, 0xF};
-  for (int row = 0; row < 8; row++) {
-    int sy = row / 4, ry = row % 4, line = 0;
-    for (int sx = 0; sx < 2; sx++) {
-      int spot = sy * 2 + sx;
-      line |= (occupied[spot] ? FULL[ry] : RING[ry]) << (sx ? 0 : 4);
-    }
-    mxSend(row + 1, line);
-  }
-}
-
 void updateParking() {
   int before = freeSpots();
   uint8_t bits = read165();
@@ -135,8 +105,6 @@ void updateParking() {
     digitalWrite(PIN_SPOT_R[i], occupied[i]);        // bicolor: rojo ocupado
     digitalWrite(PIN_SPOT_G[i], !occupied[i]);       // verde libre
   }
-  static uint8_t lastBits = 0xFF;
-  if (bits != lastBits) { lastBits = bits; drawMatrix(); }
   int now = freeSpots();
   if (now != before) {
     Serial.printf("Estacionamiento: %d libres\n", now);
@@ -269,11 +237,8 @@ void setup() {
   }
   pinMode(PIN_165_Q7, INPUT); pinMode(PIN_165_CP, OUTPUT); pinMode(PIN_165_PL, OUTPUT);
   digitalWrite(PIN_165_PL, HIGH);
-  pinMode(PIN_MX_DIN, OUTPUT); pinMode(PIN_MX_CLK, OUTPUT); pinMode(PIN_MX_CS, OUTPUT);
-  digitalWrite(PIN_MX_CS, HIGH);
-  mxInit();
   ledcSetup(CH_BUZZER, 2000, 8); ledcAttachPin(PIN_BUZZER, CH_BUZZER);
-  for (int i = 0; i < 2; i++) { ledcSetup(CH_FLOOD0 + i, 5000, 8); ledcAttachPin(PIN_FLOOD[i], CH_FLOOD0 + i); }
+  ledcSetup(CH_FLOOD0, 5000, 8); ledcAttachPin(PIN_FLOOD, CH_FLOOD0);
   analogReadResolution(12);
 
   lcd.init(); lcd.backlight();

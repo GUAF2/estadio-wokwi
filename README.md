@@ -4,12 +4,12 @@ Proof of concept de los componentes, simulado en Wokwi desde VS Code.
 
 | Componente | Pines | Que hace |
 |---|---|---|
-| OLED SSD1306 (0x3C) | SDA 21, SCL 22 | Rota cada 3 s: cancha 4-3-3 vs 4-4-2, jugador destacado, 3 anuncios. En gol muestra "GOOOL!" |
-| LCD 16x2 I2C (0x27) | SDA 21, SCL 22 | Marcador, minuto, lugares libres, estado de luces |
-| LDR + 2 grupos de LEDs blancos | AO 34, LEDs 25 y 26 | Luces automaticas con histeresis (prenden < 50 lux, apagan > 120 lux) y fade |
-| Buzzer | 15 | Melodia de inicio, de gol, de estacionamiento lleno y silbato final |
-| 4 Hall (A3144) -> 74HC165 -> matriz MAX7219 8x8 + 4 LED bicolor | 74HC165: Q7 35, CP 5, PL 4; matriz: DIN 18, CLK 19, CS 2; bicolor R 16/32/23/27, G 17/33/13/14 | Como la imagen de referencia: los Hall entran por el registro de desplazamiento (el CD74HC4067 no existe en Wokwi). Matriz: un cuadro 4x4 por lugar, relleno = ocupado, contorno = libre. Bicolor: rojo ocupado, verde libre |
-| 2 botones | GPIO 0 (gol local), GPIO 12 (gol visita) | Suman gol. Tras el minuto 90 reinician el partido |
+| OLED SSD1306 (0x3C) | SDA 19, SCL 18 | Rota cada 3 s: cancha 4-3-3 vs 4-4-2, jugador destacado, 3 anuncios. En gol muestra "GOOOL!" |
+| LCD 16x2 I2C (0x27) | SDA 19, SCL 18 | Marcador, minuto, lugares libres, estado de luces |
+| LDR + 2 LED blancos | AO 36 (VP), LEDs 25 | Luces automaticas con histeresis (prenden < 50 lux, apagan > 120 lux) y fade; parpadean en gol |
+| Buzzer | 26 | Melodia de inicio, de gol, de estacionamiento lleno y silbato final |
+| 4 Hall (A3144) -> 74HC165 + 4 LED bicolor | 74HC165: Q7 5, CP 17, PL 16; bicolor R/G: 32/33, 12/13, 4/0, 2/15 | Los Hall entran por el registro de desplazamiento (el CD74HC4067 de la imagen de referencia no existe en Wokwi). Bicolor: rojo ocupado, verde libre |
+| 2 botones | GPIO 27 (gol local), GPIO 14 (gol visita) | Suman gol. Tras el minuto 90 reinician el partido |
 
 Wokwi no tiene pieza nativa de sensor Hall, asi que se simula con un slide switch conectado como un A3144: switch a la izquierda = iman presente = LOW = lugar ocupado.
 
